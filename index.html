@@ -1,0 +1,960 @@
+<!DOCTYPE html>
+<html lang="it">
+<head>
+<meta charset="UTF-8"/>
+<meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+<title>S!ckLab — Automotive Premium</title>
+<link rel="preconnect" href="https://fonts.googleapis.com"/>
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin/>
+<link href="https://fonts.googleapis.com/css2?family=Barlow:wght@300;400;500;600;700;800;900&family=Barlow+Condensed:wght@300;400;500;600;700;800;900&display=swap" rel="stylesheet"/>
+<style>
+:root {
+  --primary:   #00f0ff;
+  --secondary: #ff007a;
+  --bg:        #080808;
+  --bg2:       #0f0f0f;
+  --bg3:       #161616;
+  --bg4:       #1e1e1e;
+  --text:      #ffffff;
+  --muted:     #666666;
+  --muted2:    #999999;
+  --border:    rgba(255,255,255,0.06);
+  --border2:   rgba(255,255,255,0.12);
+  --glow:      0 0 40px rgba(0,240,255,0.3);
+  --glow-s:    0 0 40px rgba(255,0,122,0.3);
+  --radius:    6px;
+  --rlg:       14px;
+  --ease:      cubic-bezier(0.4,0,0.2,1);
+  --t:         0.35s;
+}
+*,*::before,*::after{box-sizing:border-box;margin:0;padding:0}
+html{scroll-behavior:smooth}
+body{background:var(--bg);color:var(--text);font-family:'Barlow',sans-serif;font-weight:400;line-height:1.6;overflow-x:hidden;cursor:none}
+a{color:inherit;text-decoration:none}
+img{max-width:100%;display:block;object-fit:cover}
+ul{list-style:none}
+button{cursor:none;border:none;background:none;font-family:inherit;color:inherit}
+input,textarea{font-family:inherit;color:inherit}
+
+/* CURSOR */
+#cur{position:fixed;z-index:9999;pointer-events:none;width:10px;height:10px;background:var(--primary);border-radius:50%;transform:translate(-50%,-50%);transition:width .25s var(--ease),height .25s var(--ease),background .25s;mix-blend-mode:difference;top:0;left:0}
+#cur-r{position:fixed;z-index:9998;pointer-events:none;width:34px;height:34px;border:1px solid rgba(0,240,255,.45);border-radius:50%;transform:translate(-50%,-50%);top:0;left:0;transition:width .4s var(--ease),height .4s var(--ease),border-color .3s}
+body:has(a:hover) #cur,body:has(button:hover) #cur{width:18px;height:18px;background:var(--secondary)}
+body:has(a:hover) #cur-r,body:has(button:hover) #cur-r{width:52px;height:52px;border-color:rgba(255,0,122,.35)}
+::-webkit-scrollbar{width:2px}
+::-webkit-scrollbar-track{background:var(--bg)}
+::-webkit-scrollbar-thumb{background:var(--primary)}
+body::after{content:'';position:fixed;inset:0;z-index:2;pointer-events:none;background-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='300' height='300'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.75' numOctaves='4' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='300' height='300' filter='url(%23n)' opacity='0.04'/%3E%3C/svg%3E");opacity:.5}
+
+/* UTILITY */
+.wrap{width:100%;max-width:1220px;margin:0 auto;padding:0 24px}
+.sec{padding:110px 0}
+.sec-label{display:block;font-family:'Barlow Condensed',sans-serif;font-size:11px;letter-spacing:5px;text-transform:uppercase;color:var(--primary);margin-bottom:18px}
+.sec-title{font-family:'Barlow Condensed',sans-serif;font-size:clamp(2.6rem,6vw,5rem);font-weight:900;line-height:.95;letter-spacing:-1.5px;text-transform:uppercase;margin-bottom:22px}
+.sec-sub{color:var(--muted2);font-size:1rem;line-height:1.75;max-width:500px}
+
+/* REVEAL */
+.r{opacity:0;transform:translateY(36px);transition:opacity .75s var(--ease),transform .75s var(--ease)}
+.r.v{opacity:1;transform:none}
+.d1{transition-delay:.08s}.d2{transition-delay:.16s}.d3{transition-delay:.24s}.d4{transition-delay:.32s}.d5{transition-delay:.4s}
+
+/* BUTTONS */
+.btn{display:inline-flex;align-items:center;gap:10px;padding:14px 30px;font-family:'Barlow Condensed',sans-serif;font-size:12px;font-weight:800;letter-spacing:3.5px;text-transform:uppercase;border-radius:var(--radius);transition:all var(--t) var(--ease);white-space:nowrap}
+.btn svg{width:15px;height:15px;flex-shrink:0;transition:transform var(--t) var(--ease)}
+.btn:hover svg{transform:translateX(4px)}
+.btn-p{background:var(--primary);color:#000}
+.btn-p:hover{box-shadow:var(--glow);transform:translateY(-2px) scale(1.02)}
+.btn-o{border:1px solid rgba(255,255,255,.18);color:var(--text)}
+.btn-o:hover{border-color:var(--primary);color:var(--primary);box-shadow:var(--glow);transform:translateY(-2px)}
+.btn-ghost{color:var(--muted2);padding:0;border-radius:0;background:none}
+.btn-ghost:hover{color:var(--primary)}
+
+/* NAVBAR */
+#nav{position:fixed;top:0;left:0;right:0;z-index:1000;height:70px;display:flex;align-items:center;padding:0 24px;transition:background var(--t),backdrop-filter var(--t),border-color var(--t);border-bottom:1px solid transparent}
+#nav.sc{background:rgba(8,8,8,.88);backdrop-filter:blur(24px);-webkit-backdrop-filter:blur(24px);border-color:var(--border)}
+.nav-i{max-width:1220px;width:100%;margin:0 auto;display:flex;align-items:center;justify-content:space-between}
+.logo{font-family:'Barlow Condensed',sans-serif;font-size:1.65rem;font-weight:900;letter-spacing:4px;text-transform:uppercase;display:flex;align-items:center;gap:0}
+.la{color:var(--primary)}
+.nav-links{display:flex;align-items:center;gap:34px}
+.nav-links a{font-family:'Barlow Condensed',sans-serif;font-size:12px;font-weight:600;letter-spacing:2.5px;text-transform:uppercase;color:var(--muted2);transition:color var(--t);position:relative;padding-bottom:2px}
+.nav-links a::after{content:'';position:absolute;bottom:0;left:0;width:0;height:1px;background:var(--primary);transition:width var(--t) var(--ease)}
+.nav-links a:hover{color:var(--text)}
+.nav-links a:hover::after{width:100%}
+.nav-r{display:flex;align-items:center;gap:12px}
+.cart-btn{display:flex;align-items:center;gap:8px;padding:9px 16px;border:1px solid rgba(0,240,255,.3);border-radius:var(--radius);background:rgba(0,240,255,.07);color:var(--primary);font-family:'Barlow Condensed',sans-serif;font-size:12px;font-weight:800;letter-spacing:2.5px;text-transform:uppercase;transition:all var(--t) var(--ease)}
+.cart-btn svg{width:16px;height:16px;stroke:currentColor;fill:none;stroke-width:2}
+.cart-btn:hover{border-color:var(--primary);background:rgba(0,240,255,.14);box-shadow:var(--glow)}
+.cbadge{min-width:18px;height:18px;border-radius:100px;background:var(--primary);color:#000;font-size:10px;font-weight:900;display:none;align-items:center;justify-content:center;padding:0 5px}
+.cbadge.on{display:flex}
+.hbg{display:none;flex-direction:column;gap:5px;padding:6px 2px}
+.hbg span{display:block;width:22px;height:1.5px;background:var(--text);transition:all .3s}
+.hbg.on span:nth-child(1){transform:translateY(6.5px) rotate(45deg)}
+.hbg.on span:nth-child(2){opacity:0;transform:scaleX(0)}
+.hbg.on span:nth-child(3){transform:translateY(-6.5px) rotate(-45deg)}
+@media(max-width:860px){.nav-links{display:none}.hbg{display:flex}}
+#mob-menu{position:fixed;inset:0;z-index:999;background:rgba(8,8,8,.97);backdrop-filter:blur(30px);display:flex;flex-direction:column;align-items:center;justify-content:center;gap:36px;opacity:0;pointer-events:none;transition:opacity .35s var(--ease)}
+#mob-menu.on{opacity:1;pointer-events:all}
+#mob-menu a{font-family:'Barlow Condensed',sans-serif;font-size:3rem;font-weight:900;letter-spacing:2px;text-transform:uppercase;color:var(--muted);transition:color var(--t)}
+#mob-menu a:hover{color:var(--primary)}
+
+/* HERO */
+#hero{position:relative;min-height:100vh;display:flex;align-items:center;overflow:hidden;padding-top:70px}
+.hero-img{position:absolute;inset:0;background-image:url('https://images.unsplash.com/photo-1544636331-e26879cd4d9b?w=1800&q=80');background-size:cover;background-position:center 30%;filter:brightness(.22) saturate(1.2);transform:scale(1.04);animation:kb 18s ease-in-out infinite alternate}
+@keyframes kb{from{transform:scale(1.04) translateX(0)}to{transform:scale(1.12) translateX(-1%)}}
+.hero-ov{position:absolute;inset:0;z-index:1;background:linear-gradient(to right,rgba(8,8,8,.92) 45%,rgba(8,8,8,.2) 100%),linear-gradient(to top,rgba(8,8,8,1) 0%,transparent 40%)}
+.hero-grid{position:absolute;inset:0;z-index:1;pointer-events:none;background-image:linear-gradient(rgba(0,240,255,.03) 1px,transparent 1px),linear-gradient(90deg,rgba(0,240,255,.03) 1px,transparent 1px);background-size:60px 60px;mask-image:radial-gradient(ellipse 60% 80% at 20% 50%,black 0%,transparent 100%)}
+.hero-inner{position:relative;z-index:2;padding:60px 0 100px;width:100%;max-width:700px}
+.hero-pill{display:inline-flex;align-items:center;gap:10px;margin-bottom:32px;padding:7px 16px;border:1px solid rgba(0,240,255,.2);border-radius:100px;background:rgba(0,240,255,.05)}
+.hero-dot{width:6px;height:6px;border-radius:50%;background:var(--primary);flex-shrink:0;animation:blink 2s infinite}
+@keyframes blink{0%,100%{box-shadow:0 0 0 0 rgba(0,240,255,.6)}50%{box-shadow:0 0 0 8px rgba(0,240,255,0)}}
+.hero-pill-txt{font-size:11px;letter-spacing:3.5px;text-transform:uppercase;color:var(--muted2)}
+.hero-h1{font-family:'Barlow Condensed',sans-serif;font-size:clamp(4rem,13vw,10rem);font-weight:900;line-height:.88;letter-spacing:-3px;text-transform:uppercase;margin-bottom:28px}
+.hero-h1 em{font-style:normal;color:var(--primary);display:block}
+.hero-sub{font-size:1.05rem;color:var(--muted2);line-height:1.75;max-width:440px;margin-bottom:44px}
+.hero-acts{display:flex;flex-wrap:wrap;gap:14px;align-items:center}
+.hero-stats{display:flex;gap:0;margin-top:72px;border-top:1px solid var(--border2)}
+.hero-stat{flex:1;padding:28px 32px 0 0;border-right:1px solid var(--border);margin-right:32px}
+.hero-stat:last-child{border:none;margin:0;padding-right:0}
+.hero-stat-n{font-family:'Barlow Condensed',sans-serif;font-size:2.8rem;font-weight:900;line-height:1}
+.hero-stat-n b{color:var(--primary)}
+.hero-stat-l{font-size:11px;letter-spacing:2px;text-transform:uppercase;color:var(--muted);margin-top:6px}
+.hero-scroll{position:absolute;bottom:36px;left:50%;transform:translateX(-50%);z-index:2;display:flex;flex-direction:column;align-items:center;gap:8px;font-family:'Barlow Condensed',sans-serif;font-size:10px;letter-spacing:3px;text-transform:uppercase;color:var(--muted)}
+.hero-scroll-bar{width:1px;height:44px;background:linear-gradient(var(--primary),transparent);animation:sd 1.5s ease-in-out infinite}
+@keyframes sd{0%{transform:scaleY(0);transform-origin:top}50%{transform:scaleY(1);transform-origin:top}51%{transform-origin:bottom}100%{transform:scaleY(0);transform-origin:bottom}}
+
+/* MARQUEE */
+.mq-wrap{overflow:hidden;border-top:1px solid var(--border);border-bottom:1px solid var(--border);padding:18px 0;background:var(--bg2)}
+.mq-track{display:flex;width:max-content;animation:mq 30s linear infinite}
+@keyframes mq{from{transform:translateX(0)}to{transform:translateX(-50%)}}
+.mq-item{font-family:'Barlow Condensed',sans-serif;font-size:12px;font-weight:700;letter-spacing:5px;text-transform:uppercase;color:var(--muted);padding:0 36px;display:flex;align-items:center;gap:36px;white-space:nowrap}
+.mq-dot{width:4px;height:4px;border-radius:50%;background:var(--primary);flex-shrink:0}
+
+/* SERVICES */
+.svc-grid{display:grid;grid-template-columns:repeat(2,1fr);gap:1px;background:var(--border);border:1px solid var(--border);border-radius:var(--rlg);overflow:hidden;margin-top:64px}
+@media(max-width:600px){.svc-grid{grid-template-columns:1fr}}
+.svc-card{background:var(--bg);padding:44px 40px;position:relative;overflow:hidden;transition:background var(--t) var(--ease)}
+.svc-card::before{content:'';position:absolute;inset:0;background:radial-gradient(ellipse 80% 70% at 0% 0%,rgba(0,240,255,.055) 0%,transparent 70%);opacity:0;transition:opacity var(--t)}
+.svc-card:hover{background:var(--bg2)}
+.svc-card:hover::before{opacity:1}
+.svc-top{display:flex;align-items:flex-start;justify-content:space-between;margin-bottom:28px}
+.svc-icon{width:52px;height:52px;border-radius:12px;background:rgba(0,240,255,.08);border:1px solid rgba(0,240,255,.15);display:flex;align-items:center;justify-content:center;flex-shrink:0}
+.svc-icon svg{width:24px;height:24px;stroke:var(--primary);fill:none;stroke-width:1.6}
+.svc-n{font-family:'Barlow Condensed',sans-serif;font-size:11px;font-weight:600;letter-spacing:3px;color:var(--muted);text-transform:uppercase}
+.svc-name{font-family:'Barlow Condensed',sans-serif;font-size:1.7rem;font-weight:900;text-transform:uppercase;letter-spacing:.5px;margin-bottom:12px}
+.svc-desc{font-size:.9rem;color:var(--muted2);line-height:1.7}
+.svc-arrow{display:inline-flex;align-items:center;gap:8px;margin-top:28px;font-family:'Barlow Condensed',sans-serif;font-size:11px;font-weight:700;letter-spacing:3px;text-transform:uppercase;color:var(--primary);transition:gap var(--t)}
+.svc-card:hover .svc-arrow{gap:14px}
+.svc-arrow svg{width:14px;height:14px;stroke:currentColor;fill:none;stroke-width:2}
+
+/* STRIP */
+.strip-grid{display:grid;grid-template-columns:1fr 1fr;min-height:520px}
+@media(max-width:768px){.strip-grid{grid-template-columns:1fr}}
+.strip-img{position:relative;overflow:hidden;min-height:400px}
+.strip-img img{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;transition:transform 1.2s var(--ease);filter:brightness(.65) saturate(1.3)}
+.strip-img:hover img{transform:scale(1.06)}
+.strip-img-ov{position:absolute;inset:0;background:linear-gradient(to right,transparent 60%,var(--bg2) 100%)}
+@media(max-width:768px){.strip-img{display:none}}
+.strip-content{display:flex;flex-direction:column;justify-content:center;padding:80px 60px}
+@media(max-width:768px){.strip-content{padding:48px 24px}}
+.strip-list{display:flex;flex-direction:column;gap:16px;margin-top:36px}
+.strip-item{display:flex;align-items:flex-start;gap:16px;padding:18px 22px;background:var(--bg3);border:1px solid var(--border);border-radius:var(--radius);border-left:2px solid var(--primary);transition:all var(--t)}
+.strip-item:hover{border-left-color:var(--secondary);background:var(--bg4)}
+.strip-item-icon{flex-shrink:0;margin-top:2px}
+.strip-item-icon svg{width:18px;height:18px;stroke:var(--primary);fill:none;stroke-width:1.8}
+.strip-item-title{font-family:'Barlow Condensed',sans-serif;font-size:1rem;font-weight:800;text-transform:uppercase;letter-spacing:.5px;margin-bottom:3px}
+.strip-item-desc{font-size:.82rem;color:var(--muted2);line-height:1.6}
+
+/* SHOP */
+.shop-hd{display:flex;justify-content:space-between;align-items:flex-end;margin-bottom:44px;flex-wrap:wrap;gap:16px}
+.filter-row{display:flex;gap:8px;flex-wrap:wrap;margin-bottom:44px}
+.flt{padding:8px 20px;border:1px solid var(--border);border-radius:100px;font-family:'Barlow Condensed',sans-serif;font-size:12px;font-weight:700;letter-spacing:2.5px;text-transform:uppercase;color:var(--muted2);background:transparent;transition:all var(--t)}
+.flt.on,.flt:hover{border-color:var(--primary);color:var(--primary);background:rgba(0,240,255,.06);box-shadow:0 0 20px rgba(0,240,255,.1)}
+.prod-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(260px,1fr));gap:20px}
+.pc{background:var(--bg3);border:1px solid var(--border);border-radius:var(--rlg);overflow:hidden;transition:all .4s var(--ease)}
+.pc:hover{border-color:rgba(0,240,255,.22);box-shadow:0 24px 64px rgba(0,0,0,.6),var(--glow);transform:translateY(-5px)}
+.pc-img{aspect-ratio:16/10;overflow:hidden;position:relative;background:var(--bg)}
+.pc-img img{width:100%;height:100%;object-fit:cover;transition:transform .7s var(--ease);filter:brightness(.85) saturate(1.15)}
+.pc:hover .pc-img img{transform:scale(1.07)}
+.pc-img-ov{position:absolute;inset:0;background:linear-gradient(to top,rgba(22,22,22,.8) 0%,transparent 50%)}
+.pc-badge{position:absolute;top:12px;left:12px;z-index:1;padding:4px 10px;border-radius:100px;font-family:'Barlow Condensed',sans-serif;font-size:10px;font-weight:800;letter-spacing:2.5px;text-transform:uppercase}
+.badge-new{background:rgba(0,240,255,.15);color:var(--primary);border:1px solid rgba(0,240,255,.35)}
+.badge-hot{background:rgba(255,0,122,.15);color:var(--secondary);border:1px solid rgba(255,0,122,.35)}
+.pc-body{padding:22px}
+.pc-cat{font-size:10px;letter-spacing:3px;text-transform:uppercase;color:var(--muted);margin-bottom:6px}
+.pc-name{font-family:'Barlow Condensed',sans-serif;font-size:1.15rem;font-weight:800;text-transform:uppercase;letter-spacing:.3px;margin-bottom:10px}
+.pc-price{font-family:'Barlow Condensed',sans-serif;font-size:1.5rem;font-weight:900;color:var(--primary)}
+.pc-acts{display:flex;gap:8px;margin-top:16px}
+.pc-add{flex:1;padding:11px;border-radius:var(--radius);background:var(--primary);color:#000;font-family:'Barlow Condensed',sans-serif;font-size:12px;font-weight:800;letter-spacing:2.5px;text-transform:uppercase;transition:all var(--t)}
+.pc-add:hover{box-shadow:var(--glow);transform:scale(1.02)}
+.pc-wish{padding:11px 14px;border:1px solid var(--border);border-radius:var(--radius);transition:all var(--t)}
+.pc-wish:hover{border-color:var(--secondary);box-shadow:var(--glow-s)}
+.pc-wish svg{width:16px;height:16px;stroke:var(--muted2);fill:none;stroke-width:2;display:block;transition:stroke var(--t)}
+.pc-wish:hover svg{stroke:var(--secondary)}
+
+/* CART */
+#cart-ol{position:fixed;inset:0;z-index:1999;background:rgba(0,0,0,.7);backdrop-filter:blur(6px);opacity:0;pointer-events:none;transition:opacity .35s}
+#cart-ol.on{opacity:1;pointer-events:all}
+#cart{position:fixed;top:0;right:0;bottom:0;z-index:2000;width:min(430px,100vw);background:var(--bg3);border-left:1px solid var(--border);display:flex;flex-direction:column;transform:translateX(100%);transition:transform .4s var(--ease)}
+#cart.on{transform:translateX(0)}
+.cart-hd{padding:22px 24px;border-bottom:1px solid var(--border);display:flex;align-items:center;justify-content:space-between}
+.cart-title{font-family:'Barlow Condensed',sans-serif;font-size:1.1rem;font-weight:900;letter-spacing:2.5px;text-transform:uppercase}
+.c-cls{width:36px;height:36px;border:1px solid var(--border);border-radius:var(--radius);display:flex;align-items:center;justify-content:center;transition:all var(--t)}
+.c-cls:hover{border-color:var(--secondary)}
+.c-cls svg{width:16px;height:16px;stroke:currentColor;fill:none;stroke-width:2}
+.cart-body{flex:1;overflow-y:auto;padding:20px}
+.cart-empty-s{height:100%;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:14px;color:var(--muted)}
+.cart-empty-s svg{width:44px;height:44px;stroke:var(--border2);fill:none;stroke-width:1.5}
+.cart-empty-s p{font-size:.9rem}
+.ci{display:flex;gap:14px;padding:16px;background:var(--bg2);border-radius:var(--radius);border:1px solid var(--border);margin-bottom:12px}
+.ci-img{width:62px;height:62px;border-radius:6px;overflow:hidden;flex-shrink:0;background:var(--bg)}
+.ci-img img{width:100%;height:100%;object-fit:cover}
+.ci-info{flex:1;min-width:0}
+.ci-name{font-size:.85rem;font-weight:600;margin-bottom:4px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.ci-price{font-family:'Barlow Condensed',sans-serif;font-size:1.05rem;font-weight:800;color:var(--primary)}
+.ci-rm{flex-shrink:0;padding:4px;color:var(--muted);transition:color var(--t)}
+.ci-rm:hover{color:var(--secondary)}
+.ci-rm svg{width:15px;height:15px;stroke:currentColor;fill:none;stroke-width:2}
+.cart-ft{padding:20px 24px;border-top:1px solid var(--border)}
+.cart-tot{display:flex;justify-content:space-between;align-items:center;margin-bottom:18px}
+.cart-tot-l{font-size:11px;letter-spacing:3px;text-transform:uppercase;color:var(--muted2)}
+.cart-tot-p{font-family:'Barlow Condensed',sans-serif;font-size:1.8rem;font-weight:900}
+
+/* MODALS */
+.modal{position:fixed;inset:0;z-index:3000;display:flex;align-items:center;justify-content:center;padding:20px;opacity:0;pointer-events:none;transition:opacity .35s}
+.modal.on{opacity:1;pointer-events:all}
+.modal-ol{position:absolute;inset:0;background:rgba(0,0,0,.85);backdrop-filter:blur(10px)}
+.modal-box{position:relative;z-index:1;width:100%;max-width:520px;background:var(--bg3);border:1px solid var(--border);border-radius:var(--rlg);padding:40px;max-height:92vh;overflow-y:auto}
+.modal-ttl{font-family:'Barlow Condensed',sans-serif;font-size:1.9rem;font-weight:900;text-transform:uppercase;letter-spacing:1px;margin-bottom:6px}
+.modal-sub{color:var(--muted2);font-size:.875rem;margin-bottom:28px}
+.fg{margin-bottom:18px}
+.fl{display:block;font-size:10px;letter-spacing:2.5px;text-transform:uppercase;color:var(--muted);margin-bottom:7px}
+.fi,.fta{width:100%;padding:13px 15px;background:rgba(255,255,255,.03);border:1px solid var(--border2);border-radius:var(--radius);color:var(--text);font-size:.95rem;outline:none;transition:border-color var(--t),box-shadow var(--t)}
+.fi:focus,.fta:focus{border-color:var(--primary);box-shadow:0 0 0 3px rgba(0,240,255,.1)}
+.fta{resize:vertical;min-height:90px}
+.cksum{background:var(--bg);border:1px solid var(--border);border-radius:var(--radius);padding:14px 16px;margin-bottom:22px}
+.cksum-row{display:flex;justify-content:space-between;font-size:.85rem;color:var(--muted2);padding:3px 0}
+.cksum-row.tot{border-top:1px solid var(--border);margin-top:8px;padding-top:10px;font-weight:700;color:var(--text);font-size:.95rem}
+.success-s{text-align:center;padding:16px 0;display:none}
+.success-s svg{width:52px;height:52px;stroke:var(--primary);fill:none;stroke-width:1.5;margin:0 auto 16px}
+.success-s h3{font-family:'Barlow Condensed',sans-serif;font-size:1.6rem;font-weight:900;text-transform:uppercase;margin-bottom:8px}
+.success-s p{color:var(--muted2);font-size:.875rem;line-height:1.6}
+.modal-cls{position:absolute;top:16px;right:16px;width:36px;height:36px;border:1px solid var(--border);border-radius:var(--radius);display:flex;align-items:center;justify-content:center;transition:all var(--t)}
+.modal-cls:hover{border-color:var(--secondary)}
+.modal-cls svg{width:16px;height:16px;stroke:var(--muted2);fill:none;stroke-width:2}
+
+/* DETAILING */
+.det-hero{position:relative;height:380px;overflow:hidden;border-radius:var(--rlg);margin-bottom:80px}
+.det-hero img{width:100%;height:100%;object-fit:cover;filter:brightness(.35) saturate(1.3)}
+.det-hero-ov{position:absolute;inset:0;background:linear-gradient(to right,rgba(8,8,8,.85) 0%,transparent 100%);display:flex;flex-direction:column;justify-content:center;padding:60px}
+@media(max-width:600px){.det-hero-ov{padding:30px 24px}}
+.det-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(260px,1fr));gap:2px;background:var(--border);border:1px solid var(--border);border-radius:var(--rlg);overflow:hidden}
+.det-card{background:var(--bg);padding:40px 32px;position:relative;overflow:hidden;display:flex;flex-direction:column;transition:background var(--t)}
+.det-card.feat{background:var(--bg2)}
+.det-card::after{content:'';position:absolute;top:0;left:0;right:0;height:2px;background:transparent;transition:background var(--t)}
+.det-card.feat::after{background:linear-gradient(90deg,var(--primary),var(--secondary))}
+.det-card:hover{background:var(--bg2)}
+.det-card:hover::after{background:var(--primary)}
+.det-card.feat:hover::after{background:linear-gradient(90deg,var(--primary),var(--secondary))}
+.det-lvl{font-size:10px;letter-spacing:4px;text-transform:uppercase;color:var(--muted);margin-bottom:14px;display:block}
+.det-name{font-family:'Barlow Condensed',sans-serif;font-size:2.2rem;font-weight:900;text-transform:uppercase;line-height:1;margin-bottom:8px}
+.det-feat-tag{display:inline-block;padding:3px 10px;border-radius:100px;font-family:'Barlow Condensed',sans-serif;font-size:10px;font-weight:700;letter-spacing:2px;text-transform:uppercase;background:rgba(0,240,255,.1);border:1px solid rgba(0,240,255,.25);color:var(--primary);margin-bottom:14px}
+.det-desc{font-size:.875rem;color:var(--muted2);line-height:1.7;margin-bottom:22px}
+.det-includes{display:flex;flex-direction:column;gap:9px;flex:1;margin-bottom:28px}
+.det-inc{display:flex;align-items:flex-start;gap:10px;font-size:.82rem;color:var(--muted2)}
+.det-inc::before{content:'';width:5px;height:5px;border-radius:50%;background:var(--primary);flex-shrink:0;margin-top:7px}
+.det-price{font-family:'Barlow Condensed',sans-serif;font-size:2.6rem;font-weight:900;line-height:1;margin-bottom:4px}
+.det-price sup{font-size:.9rem;font-weight:500;color:var(--muted2);vertical-align:super}
+.det-note{font-size:.75rem;color:var(--muted);margin-bottom:20px}
+.det-btn{width:100%;padding:13px;border:1px solid var(--border2);border-radius:var(--radius);font-family:'Barlow Condensed',sans-serif;font-size:12px;font-weight:800;letter-spacing:3px;text-transform:uppercase;color:var(--text);transition:all var(--t)}
+.det-btn:hover,.det-card.feat .det-btn{background:var(--primary);border-color:var(--primary);color:#000;box-shadow:var(--glow)}
+
+/* ABOUT */
+.about-hero{position:relative;height:440px;border-radius:var(--rlg);overflow:hidden;margin-bottom:80px}
+.about-hero img{width:100%;height:100%;object-fit:cover;filter:brightness(.3) saturate(1.2)}
+.about-hero-ov{position:absolute;inset:0;background:linear-gradient(135deg,rgba(8,8,8,.9) 30%,rgba(8,8,8,.2) 100%);display:flex;align-items:center;padding:80px}
+@media(max-width:600px){.about-hero-ov{padding:30px 24px}}
+.about-grid{display:grid;grid-template-columns:1fr 1fr;gap:80px;align-items:start}
+@media(max-width:768px){.about-grid{grid-template-columns:1fr;gap:48px}}
+.about-card{position:relative;border-radius:var(--rlg);overflow:hidden;border:1px solid var(--border);aspect-ratio:4/5}
+.about-card img{width:100%;height:100%;object-fit:cover;filter:brightness(.55) saturate(1.2)}
+.about-card-ov{position:absolute;inset:0;background:linear-gradient(to top,rgba(8,8,8,.9) 0%,transparent 60%);display:flex;flex-direction:column;justify-content:flex-end;padding:30px}
+.about-card-stat{font-family:'Barlow Condensed',sans-serif;font-size:3.2rem;font-weight:900;color:var(--primary);line-height:1}
+.about-card-label{font-size:11px;letter-spacing:3px;text-transform:uppercase;color:var(--muted2);margin-top:4px}
+.about-values{display:flex;flex-direction:column;gap:16px;margin-top:36px}
+.av{padding:20px 22px;background:var(--bg3);border:1px solid var(--border);border-radius:var(--radius);border-left:2px solid var(--primary);transition:all var(--t)}
+.av:hover{border-left-color:var(--secondary);background:var(--bg4)}
+.av-title{font-family:'Barlow Condensed',sans-serif;font-size:1.05rem;font-weight:900;text-transform:uppercase;letter-spacing:1px;margin-bottom:4px}
+.av-desc{font-size:.82rem;color:var(--muted2);line-height:1.6}
+
+/* CONTACTS */
+.contact-grid{display:grid;grid-template-columns:1fr 1fr;gap:80px;align-items:start}
+@media(max-width:768px){.contact-grid{grid-template-columns:1fr;gap:48px}}
+.contact-links{display:flex;flex-direction:column;gap:14px;margin-top:36px}
+.cl{display:flex;align-items:center;gap:18px;padding:18px 22px;background:var(--bg2);border:1px solid var(--border);border-radius:var(--radius);transition:all var(--t)}
+.cl:hover{border-color:rgba(0,240,255,.25);transform:translateX(5px);box-shadow:0 8px 32px rgba(0,0,0,.3)}
+.cl-icon{width:42px;height:42px;border-radius:10px;background:rgba(0,240,255,.08);border:1px solid rgba(0,240,255,.15);display:flex;align-items:center;justify-content:center;flex-shrink:0}
+.cl-icon svg{width:18px;height:18px;stroke:var(--primary);fill:none;stroke-width:1.8}
+.cl-lbl{font-size:10px;letter-spacing:2.5px;text-transform:uppercase;color:var(--muted);margin-bottom:3px}
+.cl-val{font-weight:600;font-size:.9rem}
+.cfb{background:var(--bg2);border:1px solid var(--border);border-radius:var(--rlg);padding:40px}
+.cfb-title{font-family:'Barlow Condensed',sans-serif;font-size:1.4rem;font-weight:900;text-transform:uppercase;letter-spacing:1px;margin-bottom:24px}
+
+/* CTA */
+#cta-sec{position:relative;overflow:hidden}
+.cta-bg-img{position:absolute;inset:0;background-image:url('https://images.unsplash.com/photo-1503376780353-7e6692767b70?w=1600&q=70');background-size:cover;background-position:center;filter:brightness(.12) saturate(1.2);transform:scale(1.02)}
+.cta-ovl{position:absolute;inset:0;background:radial-gradient(ellipse 70% 70% at 50% 50%,rgba(0,240,255,.04) 0%,transparent 70%)}
+.cta-inner{position:relative;z-index:1;text-align:center;padding:130px 0}
+.cta-inner .sec-title{font-size:clamp(2.8rem,9vw,7rem)}
+.cta-acts{display:flex;gap:14px;justify-content:center;flex-wrap:wrap;margin-top:44px}
+
+/* FOOTER */
+footer{background:var(--bg);border-top:1px solid var(--border);padding:64px 0 28px}
+.foot-grid{display:grid;grid-template-columns:2fr 1fr 1fr;gap:60px;margin-bottom:52px}
+@media(max-width:768px){.foot-grid{grid-template-columns:1fr;gap:36px}}
+.foot-logo{font-family:'Barlow Condensed',sans-serif;font-size:1.45rem;font-weight:900;letter-spacing:4px;text-transform:uppercase;display:flex;align-items:center;margin-bottom:14px}
+.foot-desc{font-size:.85rem;color:var(--muted);line-height:1.75;max-width:290px}
+.foot-col-ttl{font-family:'Barlow Condensed',sans-serif;font-size:11px;font-weight:700;letter-spacing:3px;text-transform:uppercase;color:var(--muted);margin-bottom:18px}
+.foot-links{display:flex;flex-direction:column;gap:11px}
+.foot-links a{font-size:.875rem;color:var(--muted2);transition:color var(--t)}
+.foot-links a:hover{color:var(--primary)}
+.foot-bottom{display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:10px;padding-top:28px;border-top:1px solid var(--border)}
+.foot-copy{font-size:.78rem;color:var(--muted)}
+
+/* TOAST */
+#toast{position:fixed;bottom:30px;left:50%;transform:translateX(-50%) translateY(16px);z-index:9000;background:var(--bg3);border:1px solid rgba(0,240,255,.3);border-radius:var(--radius);padding:13px 24px;font-size:.85rem;font-family:'Barlow Condensed',sans-serif;font-weight:600;letter-spacing:1px;opacity:0;transition:all .35s var(--ease);white-space:nowrap;box-shadow:var(--glow),0 16px 48px rgba(0,0,0,.5)}
+#toast.on{opacity:1;transform:translateX(-50%) translateY(0)}
+
+/* PAGES */
+.pg{display:block}.pg.hide{display:none}
+
+@media(max-width:600px){
+  .hero-stats{flex-direction:column;gap:20px}
+  .hero-stat{border:none;padding:0;margin:0}
+}
+</style>
+</head>
+<body>
+
+<div id="cur"></div>
+<div id="cur-r"></div>
+<div id="toast"></div>
+<div id="cart-ol" onclick="closeCart()"></div>
+
+<!-- NAVBAR -->
+<nav id="nav">
+  <div class="nav-i">
+    <a class="logo" href="#" onclick="go('home')">S<span class="la">!</span>ckLab</a>
+    <div class="nav-links">
+      <a href="#" onclick="go('home')">Home</a>
+      <a href="#" onclick="go('shop')">Shop</a>
+      <a href="#" onclick="go('det')">Detailing</a>
+      <a href="#" onclick="go('about')">Chi Siamo</a>
+      <a href="#" onclick="go('contact')">Contatti</a>
+    </div>
+    <div class="nav-r">
+      <button class="cart-btn" onclick="openCart()">
+        <svg viewBox="0 0 24 24"><path d="M6 2 3 6v14a2 2 0 002 2h14a2 2 0 002-2V6l-3-4z"/><line x1="3" y1="6" x2="21" y2="6"/><path d="M16 10a4 4 0 01-8 0"/></svg>
+        Carrello
+        <span class="cbadge" id="cbadge">0</span>
+      </button>
+      <button class="hbg" id="hbg" onclick="toggleMenu()">
+        <span></span><span></span><span></span>
+      </button>
+    </div>
+  </div>
+</nav>
+
+<!-- MOBILE MENU -->
+<div id="mob-menu">
+  <a href="#" onclick="go('home')">Home</a>
+  <a href="#" onclick="go('shop')">Shop</a>
+  <a href="#" onclick="go('det')">Detailing</a>
+  <a href="#" onclick="go('about')">Chi Siamo</a>
+  <a href="#" onclick="go('contact')">Contatti</a>
+</div>
+
+<!-- CART PANEL -->
+<div id="cart">
+  <div class="cart-hd">
+    <span class="cart-title">Carrello</span>
+    <button class="c-cls" onclick="closeCart()">
+      <svg viewBox="0 0 24 24"><line x1="18" y1="6" x2="6" y2="18"/><line x1="6" y1="6" x2="18" y2="18"/></svg>
+    </button>
+  </div>
+  <div class="cart-body" id="cart-body">
+    <div class="cart-empty-s">
+      <svg viewBox="0 0 24 24"><path d="M6 2 3 6v14a2 2 0 002 2h14a2 2 0 002-2V6l-3-4z"/><line x1="3" y1="6" x2="21" y2="6"/><path d="M16 10a4 4 0 01-8 0"/></svg>
+      <p>Il tuo carrello è vuoto</p>
+    </div>
+  </div>
+  <div class="cart-ft">
+    <div class="cart-tot">
+      <span class="cart-tot-l">Totale</span>
+      <span class="cart-tot-p" id="cart-total">€0,00</span>
+    </div>
+    <button class="btn btn-p" style="width:100%;justify-content:center" onclick="openCheckout()">
+      Procedi all'Ordine
+      <svg viewBox="0 0 24 24"><path d="M5 12h14M12 5l7 7-7 7"/></svg>
+    </button>
+  </div>
+</div>
+
+<!-- CHECKOUT MODAL -->
+<div class="modal" id="ck-modal">
+  <div class="modal-ol" onclick="closeCheckout()"></div>
+  <div class="modal-box">
+    <div id="ck-form">
+      <h2 class="modal-ttl">Completa Ordine</h2>
+      <p class="modal-sub">Inserisci la tua email — ti contattiamo entro 24h per conferma e pagamento.</p>
+      <div class="cksum" id="ck-sum"></div>
+      <div class="fg"><label class="fl">Email *</label><input class="fi" type="email" id="ck-email" placeholder="tua@email.com"/></div>
+      <div class="fg"><label class="fl">Note / Richieste</label><textarea class="fta" id="ck-notes" placeholder="Colori, taglie, specifiche..."></textarea></div>
+      <button class="btn btn-p" style="width:100%;justify-content:center;margin-top:4px" onclick="submitOrder()">
+        Invia Ordine <svg viewBox="0 0 24 24"><path d="M5 12h14M12 5l7 7-7 7"/></svg>
+      </button>
+      <button class="btn btn-ghost" style="width:100%;justify-content:center;margin-top:14px" onclick="closeCheckout()">← Torna al carrello</button>
+    </div>
+    <div class="success-s" id="ck-success">
+      <svg viewBox="0 0 24 24"><path d="M22 11.08V12a10 10 0 11-5.93-9.14"/><polyline points="22 4 12 14.01 9 11.01"/></svg>
+      <h3>Ordine Inviato!</h3>
+      <p>Ti contatteremo entro 24h per confermare l'ordine e i dettagli di pagamento.</p>
+    </div>
+  </div>
+</div>
+
+<!-- BOOKING MODAL -->
+<div class="modal" id="bk-modal">
+  <div class="modal-ol" onclick="closeBooking()"></div>
+  <div class="modal-box">
+    <button class="modal-cls" onclick="closeBooking()">
+      <svg viewBox="0 0 24 24"><line x1="18" y1="6" x2="6" y2="18"/><line x1="6" y1="6" x2="18" y2="18"/></svg>
+    </button>
+    <div id="bk-form">
+      <span class="sec-label">Prenota Detailing</span>
+      <h2 class="modal-ttl" id="bk-title">—</h2>
+      <p class="modal-sub">Ti contatteremo per fissare appuntamento e confermare disponibilità.</p>
+      <div class="fg"><label class="fl">Nome e Cognome *</label><input class="fi" type="text" id="bk-name" placeholder="Mario Rossi"/></div>
+      <div class="fg"><label class="fl">Email *</label><input class="fi" type="email" id="bk-email" placeholder="tua@email.com"/></div>
+      <div class="fg"><label class="fl">Telefono</label><input class="fi" type="tel" id="bk-tel" placeholder="+39 ..."/></div>
+      <div class="fg"><label class="fl">Note (auto, colore, condizioni...)</label><textarea class="fta" id="bk-notes" placeholder="BMW M3, grigio nardo, qualche graffio..."></textarea></div>
+      <button class="btn btn-p" style="width:100%;justify-content:center" onclick="submitBooking()">
+        Prenota Ora <svg viewBox="0 0 24 24"><path d="M5 12h14M12 5l7 7-7 7"/></svg>
+      </button>
+    </div>
+    <div class="success-s" id="bk-success">
+      <svg viewBox="0 0 24 24"><path d="M22 11.08V12a10 10 0 11-5.93-9.14"/><polyline points="22 4 12 14.01 9 11.01"/></svg>
+      <h3>Prenotazione Ricevuta!</h3>
+      <p>Ti contatteremo entro 24h per confermare l'appuntamento.</p>
+    </div>
+  </div>
+</div>
+
+<!-- ═══ MAIN ═══════════════════════════════════════════════════ -->
+<main>
+
+<!-- HOME -->
+<div id="pg-home" class="pg">
+  <section id="hero">
+    <div class="hero-img"></div>
+    <div class="hero-ov"></div>
+    <div class="hero-grid"></div>
+    <div class="wrap">
+      <div class="hero-inner">
+        <div class="hero-pill r">
+          <span class="hero-dot"></span>
+          <span class="hero-pill-txt">Automotive Premium — Toscana, Italia</span>
+        </div>
+        <h1 class="hero-h1 r d1">Trasforma<br/><em>la tua auto.</em></h1>
+        <p class="hero-sub r d2">Preparazione, detailing e componenti di livello professionale. S!ckLab non è il solito garage — è un brand serio.</p>
+        <div class="hero-acts r d3">
+          <button class="btn btn-p" onclick="go('shop')">Vai allo Shop <svg viewBox="0 0 24 24"><path d="M5 12h14M12 5l7 7-7 7"/></svg></button>
+          <button class="btn btn-o" onclick="go('det')">Detailing</button>
+        </div>
+        <div class="hero-stats r d4">
+          <div class="hero-stat"><div class="hero-stat-n">500<b>+</b></div><div class="hero-stat-l">Auto preparate</div></div>
+          <div class="hero-stat"><div class="hero-stat-n">12<b>+</b></div><div class="hero-stat-l">Anni di esperienza</div></div>
+          <div class="hero-stat"><div class="hero-stat-n">98<b>%</b></div><div class="hero-stat-l">Clienti soddisfatti</div></div>
+        </div>
+      </div>
+    </div>
+    <div class="hero-scroll"><div class="hero-scroll-bar"></div><span>Scroll</span></div>
+  </section>
+
+  <div class="mq-wrap">
+    <div class="mq-track">
+      <div class="mq-item"><span class="mq-dot"></span>Preparazione Stage 1/2/3</div>
+      <div class="mq-item"><span class="mq-dot"></span>Codifiche BMW · Audi · VW · Cupra</div>
+      <div class="mq-item"><span class="mq-dot"></span>Detailing Professionale</div>
+      <div class="mq-item"><span class="mq-dot"></span>Bodykit Custom</div>
+      <div class="mq-item"><span class="mq-dot"></span>Coating Ceramico · PPF</div>
+      <div class="mq-item"><span class="mq-dot"></span>Volanti OMP · Momo · Sparco</div>
+      <div class="mq-item"><span class="mq-dot"></span>Scarichi Racing</div>
+      <div class="mq-item"><span class="mq-dot"></span>Preparazione Stage 1/2/3</div>
+      <div class="mq-item"><span class="mq-dot"></span>Codifiche BMW · Audi · VW · Cupra</div>
+      <div class="mq-item"><span class="mq-dot"></span>Detailing Professionale</div>
+      <div class="mq-item"><span class="mq-dot"></span>Bodykit Custom</div>
+      <div class="mq-item"><span class="mq-dot"></span>Coating Ceramico · PPF</div>
+      <div class="mq-item"><span class="mq-dot"></span>Volanti OMP · Momo · Sparco</div>
+      <div class="mq-item"><span class="mq-dot"></span>Scarichi Racing</div>
+    </div>
+  </div>
+
+  <section class="sec" style="background:var(--bg)">
+    <div class="wrap">
+      <span class="sec-label r">I nostri servizi</span>
+      <h2 class="sec-title r d1">Tutto quello<br/>che fa la differenza</h2>
+      <p class="sec-sub r d2">Ogni servizio progettato per superare le aspettative. Nessun compromesso.</p>
+      <div class="svc-grid">
+        <div class="svc-card r d1">
+          <div class="svc-top"><div class="svc-icon"><svg viewBox="0 0 24 24"><polyline points="22 12 18 12 15 21 9 3 6 12 2 12"/></svg></div><span class="svc-n">01</span></div>
+          <div class="svc-name">Performance</div>
+          <p class="svc-desc">Mappe motore, Stage 1/2/3, scarichi racing, aspirazione sportiva. Ogni cavallo estratto con chirurgica precisione.</p>
+          <div class="svc-arrow" onclick="go('contact')" style="cursor:none">Richiedi info <svg viewBox="0 0 24 24"><path d="M5 12h14M12 5l7 7-7 7"/></svg></div>
+        </div>
+        <div class="svc-card r d2">
+          <div class="svc-top"><div class="svc-icon"><svg viewBox="0 0 24 24"><rect x="2" y="3" width="20" height="14" rx="2"/><polyline points="8,21 12,17 16,21"/></svg></div><span class="svc-n">02</span></div>
+          <div class="svc-name">Codifiche ECU</div>
+          <p class="svc-desc">BMW, Audi, Volkswagen, Cupra. Sblocco funzioni nascoste, personalizzazioni OEM e ottimizzazioni software avanzate.</p>
+          <div class="svc-arrow" onclick="go('shop')" style="cursor:none">Vedi nel Shop <svg viewBox="0 0 24 24"><path d="M5 12h14M12 5l7 7-7 7"/></svg></div>
+        </div>
+        <div class="svc-card r d3">
+          <div class="svc-top"><div class="svc-icon"><svg viewBox="0 0 24 24"><path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z"/></svg></div><span class="svc-n">03</span></div>
+          <div class="svc-name">Detailing</div>
+          <p class="svc-desc">Dalla lucidatura ceramica al PPF, ogni superficie curata come un'opera d'arte. Quattro livelli di trattamento professionale.</p>
+          <div class="svc-arrow" onclick="go('det')" style="cursor:none">Scopri i pacchetti <svg viewBox="0 0 24 24"><path d="M5 12h14M12 5l7 7-7 7"/></svg></div>
+        </div>
+        <div class="svc-card r d4">
+          <div class="svc-top"><div class="svc-icon"><svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="10"/><circle cx="12" cy="12" r="3"/><line x1="12" y1="2" x2="12" y2="9"/><line x1="12" y1="15" x2="12" y2="22"/><line x1="2" y1="12" x2="9" y2="12"/><line x1="15" y1="12" x2="22" y2="12"/></svg></div><span class="svc-n">04</span></div>
+          <div class="svc-name">Shop Components</div>
+          <p class="svc-desc">Volanti custom, bodykit, performance parts, scarichi. Componenti selezionati per chi non accetta compromessi.</p>
+          <div class="svc-arrow" onclick="go('shop')" style="cursor:none">Vai allo shop <svg viewBox="0 0 24 24"><path d="M5 12h14M12 5l7 7-7 7"/></svg></div>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <section class="sec" style="padding:0;background:var(--bg2)">
+    <div class="strip-grid">
+      <div class="strip-img r">
+        <img src="https://images.unsplash.com/photo-1605559424843-9e4c228bf1c2?w=900&q=80" alt="Auto sportiva S!ckLab" loading="lazy"/>
+        <div class="strip-img-ov"></div>
+      </div>
+      <div class="strip-content">
+        <span class="sec-label r">Perché S!ckLab</span>
+        <h2 class="sec-title r d1">Non siamo<br/>il solito garage.</h2>
+        <div class="strip-list">
+          <div class="strip-item r d2"><div class="strip-item-icon"><svg viewBox="0 0 24 24"><path d="M22 11.08V12a10 10 0 11-5.93-9.14"/><polyline points="22 4 12 14.01 9 11.01"/></svg></div><div><div class="strip-item-title">Diagnosi e consulenza gratuita</div><div class="strip-item-desc">Prima di toccare la tua auto, capiamo cosa vuoi davvero ottenere.</div></div></div>
+          <div class="strip-item r d3"><div class="strip-item-icon"><svg viewBox="0 0 24 24"><polyline points="22 12 18 12 15 21 9 3 6 12 2 12"/></svg></div><div><div class="strip-item-title">Ricambi originali e racing</div><div class="strip-item-desc">Solo componenti certificati e testati. Nessun prodotto di bassa qualità.</div></div></div>
+          <div class="strip-item r d4"><div class="strip-item-icon"><svg viewBox="0 0 24 24"><path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z"/></svg></div><div><div class="strip-item-title">Garanzia su ogni intervento</div><div class="strip-item-desc">Tutti i lavori sono garantiti. La tua soddisfazione è la nostra priorità.</div></div></div>
+          <div class="strip-item r d5"><div class="strip-item-icon"><svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="10"/><line x1="12" y1="8" x2="12" y2="12"/><line x1="12" y1="16" x2="12.01" y2="16"/></svg></div><div><div class="strip-item-title">Aggiornamenti in tempo reale</div><div class="strip-item-desc">Ti teniamo aggiornato su ogni fase con foto e report dedicati.</div></div></div>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <section id="cta-sec" class="sec">
+    <div class="cta-bg-img"></div><div class="cta-ovl"></div>
+    <div class="wrap"><div class="cta-inner">
+      <span class="sec-label r">Pronto a partire?</span>
+      <h2 class="sec-title r d1">Il tuo progetto<br/>inizia qui.</h2>
+      <p class="sec-sub r d2" style="margin:0 auto;text-align:center">Non aspettare. La prossima versione della tua auto è a un click.</p>
+      <div class="cta-acts r d3">
+        <button class="btn btn-p" onclick="go('shop')">Vai allo Shop <svg viewBox="0 0 24 24"><path d="M5 12h14M12 5l7 7-7 7"/></svg></button>
+        <button class="btn btn-o" onclick="go('contact')">Contattaci</button>
+      </div>
+    </div></div>
+  </section>
+</div><!-- /home -->
+
+<!-- SHOP -->
+<div id="pg-shop" class="pg hide">
+  <section class="sec" style="padding-top:120px;background:var(--bg2)">
+    <div class="wrap">
+      <div class="shop-hd">
+        <div><span class="sec-label">S!ckLab Store</span><h1 class="sec-title" style="margin-bottom:0">Shop</h1></div>
+        <button class="cart-btn" onclick="openCart()">
+          <svg viewBox="0 0 24 24"><path d="M6 2 3 6v14a2 2 0 002 2h14a2 2 0 002-2V6l-3-4z"/><line x1="3" y1="6" x2="21" y2="6"/><path d="M16 10a4 4 0 01-8 0"/></svg>
+          Carrello <span class="cbadge" id="cbadge2">0</span>
+        </button>
+      </div>
+      <div class="filter-row">
+        <button class="flt on" onclick="filter(this,'all')">Tutti</button>
+        <button class="flt" onclick="filter(this,'volanti')">Volanti</button>
+        <button class="flt" onclick="filter(this,'codifiche')">Codifiche</button>
+        <button class="flt" onclick="filter(this,'bodykit')">Bodykit</button>
+        <button class="flt" onclick="filter(this,'performance')">Performance</button>
+      </div>
+      <div class="prod-grid" id="prod-grid"></div>
+    </div>
+  </section>
+</div>
+
+<!-- DETAILING -->
+<div id="pg-det" class="pg hide">
+  <section class="sec" style="padding-top:120px;background:var(--bg)">
+    <div class="wrap">
+      <span class="sec-label r">Detailing</span>
+      <h1 class="sec-title r d1">La perfezione<br/>è un processo.</h1>
+      <p class="sec-sub r d2">Quattro livelli, un unico standard: il massimo. Ogni auto che entra esce trasformata.</p>
+      <div class="det-hero r d3" style="margin-top:48px">
+        <img src="https://images.unsplash.com/photo-1558618666-fcd25c85cd64?w=1400&q=80" alt="Detailing professionale" loading="lazy"/>
+        <div class="det-hero-ov">
+          <span class="sec-label">Il nostro metodo</span>
+          <h2 style="font-family:'Barlow Condensed',sans-serif;font-size:clamp(2rem,5vw,3.5rem);font-weight:900;text-transform:uppercase;line-height:.95;max-width:420px">Ogni superficie trattata come un'opera d'arte.</h2>
+        </div>
+      </div>
+      <div class="det-grid r d4">
+        <div class="det-card">
+          <span class="det-lvl">Livello 01</span>
+          <h3 class="det-name">Basic</h3>
+          <p class="det-desc">Il punto di partenza per chi vuole la propria auto sempre al top.</p>
+          <div class="det-includes">
+            <div class="det-inc">Lavaggio esterno manuale a mano</div>
+            <div class="det-inc">Aspirazione interni completa</div>
+            <div class="det-inc">Pulizia plance e plastiche</div>
+            <div class="det-inc">Lucidatura cerchi</div>
+            <div class="det-inc">Trattamento pneumatici</div>
+          </div>
+          <div class="det-price"><sup>da</sup>149<sup>€</sup></div>
+          <div class="det-note">Prezzo variabile in base al veicolo</div>
+          <button class="det-btn" onclick="openBooking('Basic')">Prenota</button>
+        </div>
+        <div class="det-card">
+          <span class="det-lvl">Livello 02</span>
+          <h3 class="det-name">Standard</h3>
+          <p class="det-desc">Trattamento completo per un'auto sempre impeccabile dentro e fuori.</p>
+          <div class="det-includes">
+            <div class="det-inc">Tutto del pacchetto Basic</div>
+            <div class="det-inc">Decontaminazione vernice (clay bar)</div>
+            <div class="det-inc">Pulizia tappeti e sedili</div>
+            <div class="det-inc">Ozono abitacolo</div>
+            <div class="det-inc">Cera protettiva carnauba</div>
+            <div class="det-inc">Trattamento plastiche esterne</div>
+          </div>
+          <div class="det-price"><sup>da</sup>349<sup>€</sup></div>
+          <div class="det-note">Prezzo variabile in base al veicolo</div>
+          <button class="det-btn" onclick="openBooking('Standard')">Prenota</button>
+        </div>
+        <div class="det-card feat">
+          <span class="det-lvl">Livello 03</span>
+          <span class="det-feat-tag">Più richiesto</span>
+          <h3 class="det-name">Premium</h3>
+          <p class="det-desc">Correzione pittura e coating ceramico. Per chi non scende a compromessi.</p>
+          <div class="det-includes">
+            <div class="det-inc">Tutto del pacchetto Standard</div>
+            <div class="det-inc">Correzione vernice 1 step</div>
+            <div class="det-inc">Coating ceramico 12 mesi</div>
+            <div class="det-inc">Trattamento vetri idrorepellente</div>
+            <div class="det-inc">Pulizia pelle e tessuti</div>
+            <div class="det-inc">Report fotografico completo</div>
+            <div class="det-inc">Garanzia trattamento 12 mesi</div>
+          </div>
+          <div class="det-price"><sup>da</sup>749<sup>€</sup></div>
+          <div class="det-note">Prezzo variabile in base al veicolo</div>
+          <button class="det-btn" onclick="openBooking('Premium')">Prenota</button>
+        </div>
+        <div class="det-card">
+          <span class="det-lvl">Livello 04</span>
+          <h3 class="det-name">Elite</h3>
+          <p class="det-desc">Il massimo assoluto. Correzione full, PPF e ceramica pro per auto da esposizione.</p>
+          <div class="det-includes">
+            <div class="det-inc">Tutto del pacchetto Premium</div>
+            <div class="det-inc">Correzione vernice 2–3 step</div>
+            <div class="det-inc">Coating ceramico 5 anni pro</div>
+            <div class="det-inc">PPF Paint Protection Film parziale</div>
+            <div class="det-inc">Pulizia vano motore</div>
+            <div class="det-inc">Restauro plastiche nere esterne</div>
+            <div class="det-inc">Report prima/dopo professionale</div>
+            <div class="det-inc">Consulenza personalizzata inclusa</div>
+          </div>
+          <div class="det-price"><sup>da</sup>1.499<sup>€</sup></div>
+          <div class="det-note">Prezzo variabile in base al veicolo</div>
+          <button class="det-btn" onclick="openBooking('Elite')">Prenota</button>
+        </div>
+      </div>
+    </div>
+  </section>
+</div>
+
+<!-- ABOUT -->
+<div id="pg-about" class="pg hide">
+  <section class="sec" style="padding-top:120px;background:var(--bg2)">
+    <div class="wrap">
+      <div class="about-hero r">
+        <img src="https://images.unsplash.com/photo-1486262715619-67b85e0b08d3?w=1400&q=80" alt="S!ckLab officina" loading="lazy"/>
+        <div class="about-hero-ov">
+          <div><span class="sec-label">Chi siamo</span><h1 class="sec-title" style="font-size:clamp(2.5rem,7vw,5.5rem);max-width:480px;margin-bottom:0">Non un garage.<br/>Un'ossessione.</h1></div>
+        </div>
+      </div>
+      <div class="about-grid">
+        <div>
+          <p class="r" style="font-size:1.05rem;color:var(--muted2);line-height:1.8;margin-bottom:20px">S!ckLab nasce nel 2020 da una passione viscerale per le automobili e dalla certezza che esista sempre un livello in più da raggiungere. Non accettiamo la mediocrità — né nelle auto dei nostri clienti, né nel nostro lavoro.</p>
+          <p class="r d1" style="font-size:.95rem;color:var(--muted);line-height:1.8;margin-bottom:20px">Ogni progetto che entra in S!ckLab viene trattato come fosse nostro. Studiamo l'auto, ascoltiamo il cliente, costruiamo soluzioni su misura. Che si tratti di una codifica BMW, una mappatura Stage 2 o un trattamento ceramico elite — il risultato deve essere perfetto.</p>
+          <p class="r d2" style="font-size:.95rem;color:var(--muted);line-height:1.8">Operiamo in Toscana con clienti da tutta Italia. La nostra reputazione è costruita lavoro dopo lavoro, auto dopo auto.</p>
+          <div class="about-values r d3">
+            <div class="av"><div class="av-title">Precisione</div><div class="av-desc">Ogni dettaglio conta. Non esiste "abbastanza buono" quando si lavora su un'automobile.</div></div>
+            <div class="av"><div class="av-title">Personalizzazione</div><div class="av-desc">Nessun progetto è uguale all'altro. Soluzioni uniche per ogni auto e ogni cliente.</div></div>
+            <div class="av"><div class="av-title">Qualità senza compromessi</div><div class="av-desc">Solo materiali e tecnologie di primo livello. Il compromesso non è una nostra parola.</div></div>
+          </div>
+        </div>
+        <div class="r d2">
+          <div class="about-card">
+            <img src="https://images.unsplash.com/photo-1571607388263-1044f9ea01dd?w=700&q=80" alt="Detailing S!ckLab" loading="lazy"/>
+            <div class="about-card-ov">
+              <div class="about-card-stat">500+</div>
+              <div class="about-card-label">Auto trasformate dal 2020</div>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </section>
+</div>
+
+<!-- CONTACT -->
+<div id="pg-contact" class="pg hide">
+  <section class="sec" style="padding-top:120px;background:var(--bg)">
+    <div class="wrap">
+      <div class="contact-grid">
+        <div>
+          <span class="sec-label r">Contatti</span>
+          <h1 class="sec-title r d1">Parliamo<br/>del tuo progetto.</h1>
+          <p class="sec-sub r d2" style="max-width:100%">Hai un'idea? Un progetto? Vuoi sapere cosa possiamo fare per la tua auto? Scrivici — rispondiamo entro 24h.</p>
+          <div class="contact-links r d3">
+            <a class="cl" href="mailto:sicklabcontact@gmail.com">
+              <div class="cl-icon"><svg viewBox="0 0 24 24"><path d="M4 4h16c1.1 0 2 .9 2 2v12c0 1.1-.9 2-2 2H4c-1.1 0-2-.9-2-2V6c0-1.1.9-2 2-2z"/><polyline points="22,6 12,13 2,6"/></svg></div>
+              <div><div class="cl-lbl">Email</div><div class="cl-val">sicklabcontact@gmail.com</div></div>
+            </a>
+            <a class="cl" href="https://instagram.com/sick__lab" target="_blank" rel="noopener">
+              <div class="cl-icon"><svg viewBox="0 0 24 24"><rect x="2" y="2" width="20" height="20" rx="5" ry="5"/><path d="M16 11.37A4 4 0 1112.63 8 4 4 0 0116 11.37z"/><line x1="17.5" y1="6.5" x2="17.51" y2="6.5"/></svg></div>
+              <div><div class="cl-lbl">Instagram</div><div class="cl-val">@sick__lab</div></div>
+            </a>
+            <a class="cl" href="https://wa.me/393478628265" target="_blank" rel="noopener">
+              <div class="cl-icon"><svg viewBox="0 0 24 24"><path d="M21 11.5a8.38 8.38 0 01-.9 3.8 8.5 8.5 0 01-7.6 4.7 8.38 8.38 0 01-3.8-.9L3 21l1.9-5.7a8.38 8.38 0 01-.9-3.8 8.5 8.5 0 014.7-7.6 8.38 8.38 0 013.8-.9h.5a8.48 8.48 0 018 8v.5z"/></svg></div>
+              <div><div class="cl-lbl">WhatsApp</div><div class="cl-val">+39 347 862 8265</div></div>
+            </a>
+          </div>
+        </div>
+        <div class="r d2">
+          <div class="cfb">
+            <h3 class="cfb-title">Inviaci un messaggio</h3>
+            <div id="cf-form">
+              <div class="fg"><label class="fl">Nome *</label><input class="fi" type="text" id="cf-name" placeholder="Mario Rossi"/></div>
+              <div class="fg"><label class="fl">Email *</label><input class="fi" type="email" id="cf-email" placeholder="tua@email.com"/></div>
+              <div class="fg"><label class="fl">Messaggio *</label><textarea class="fta" id="cf-msg" placeholder="Descrivi il tuo progetto..." style="min-height:130px"></textarea></div>
+              <button class="btn btn-p" style="width:100%;justify-content:center" onclick="submitContact()">Invia Messaggio <svg viewBox="0 0 24 24"><path d="M5 12h14M12 5l7 7-7 7"/></svg></button>
+            </div>
+            <div id="cf-ok" style="display:none;text-align:center;padding:40px 0">
+              <svg viewBox="0 0 24 24" style="width:48px;height:48px;stroke:var(--primary);fill:none;stroke-width:1.5;margin:0 auto 16px"><path d="M22 11.08V12a10 10 0 11-5.93-9.14"/><polyline points="22 4 12 14.01 9 11.01"/></svg>
+              <h4 style="font-family:'Barlow Condensed',sans-serif;font-size:1.3rem;font-weight:900;text-transform:uppercase;margin-bottom:8px">Messaggio Inviato!</h4>
+              <p style="color:var(--muted2);font-size:.875rem">Ti risponderemo entro 24 ore.</p>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </section>
+</div>
+
+</main>
+
+<!-- FOOTER -->
+<footer>
+  <div class="wrap">
+    <div class="foot-grid">
+      <div>
+        <div class="foot-logo">S<span class="la">!</span>ckLab</div>
+        <p class="foot-desc">Preparazione auto, detailing premium e componenti di qualità. Non siamo il solito garage.</p>
+      </div>
+      <div>
+        <div class="foot-col-ttl">Pagine</div>
+        <div class="foot-links">
+          <a href="#" onclick="go('home')">Home</a>
+          <a href="#" onclick="go('shop')">Shop</a>
+          <a href="#" onclick="go('det')">Detailing</a>
+          <a href="#" onclick="go('about')">Chi Siamo</a>
+          <a href="#" onclick="go('contact')">Contatti</a>
+        </div>
+      </div>
+      <div>
+        <div class="foot-col-ttl">Contatti</div>
+        <div class="foot-links">
+          <a href="mailto:sicklabcontact@gmail.com">sicklabcontact@gmail.com</a>
+          <a href="https://instagram.com/sick__lab" target="_blank">@sick__lab</a>
+          <a href="https://wa.me/393478628265" target="_blank">WhatsApp</a>
+        </div>
+      </div>
+    </div>
+    <div class="foot-bottom">
+      <span class="foot-copy">© 2024 S!ckLab — Tutti i diritti riservati.</span>
+      <span class="foot-copy">Automotive Premium · Toscana, Italia</span>
+    </div>
+  </div>
+</footer>
+
+<script>
+/* CURSOR */
+const curEl=document.getElementById('cur'),curREl=document.getElementById('cur-r');
+let mx=0,my=0,rx=0,ry=0;
+document.addEventListener('mousemove',e=>{mx=e.clientX;my=e.clientY;curEl.style.left=mx+'px';curEl.style.top=my+'px'});
+(function loop(){rx+=(mx-rx)*.11;ry+=(my-ry)*.11;curREl.style.left=rx+'px';curREl.style.top=ry+'px';requestAnimationFrame(loop)})();
+
+/* NAVBAR */
+window.addEventListener('scroll',()=>document.getElementById('nav').classList.toggle('sc',window.scrollY>30),{passive:true});
+
+/* MOBILE MENU */
+let menuOpen=false;
+function toggleMenu(){
+  menuOpen=!menuOpen;
+  document.getElementById('hbg').classList.toggle('on',menuOpen);
+  document.getElementById('mob-menu').classList.toggle('on',menuOpen);
+  document.body.style.overflow=menuOpen?'hidden':'';
+}
+
+/* NAVIGATION */
+const pgMap={home:'pg-home',shop:'pg-shop',det:'pg-det',about:'pg-about',contact:'pg-contact'};
+let curPage='home';
+function go(page){
+  if(page===curPage){if(menuOpen)toggleMenu();return;}
+  document.getElementById(pgMap[curPage]).classList.add('hide');
+  document.getElementById(pgMap[page]).classList.remove('hide');
+  curPage=page;
+  window.scrollTo({top:0,behavior:'smooth'});
+  if(page==='shop')renderProducts();
+  setTimeout(revealAll,80);
+  if(menuOpen)toggleMenu();
+}
+
+/* REVEAL */
+function revealAll(){
+  document.querySelectorAll('.r').forEach(el=>{
+    if(el.getBoundingClientRect().top<window.innerHeight-50)el.classList.add('v');
+  });
+}
+window.addEventListener('scroll',revealAll,{passive:true});
+revealAll();
+
+/* PRODUCTS */
+const products=[
+  {id:1,name:'Volante OMP Superquadro',cat:'volanti',price:389,badge:'new',img:'https://images.unsplash.com/photo-1449965408869-eaa3f722e40d?w=600&q=80'},
+  {id:2,name:'Volante Sparco R 375',cat:'volanti',price:299,badge:null,img:'https://images.unsplash.com/photo-1502877338535-766e1452684a?w=600&q=80'},
+  {id:3,name:'Volante Momo Prototipo',cat:'volanti',price:249,badge:null,img:'https://images.unsplash.com/photo-1494976388531-d1058494cdd8?w=600&q=80'},
+  {id:4,name:'Codifica BMW F/G Series',cat:'codifiche',price:149,badge:'hot',img:'https://images.unsplash.com/photo-1555215695-3004980ad54e?w=600&q=80'},
+  {id:5,name:'Codifica Audi MMI Plus',cat:'codifiche',price:129,badge:null,img:'https://images.unsplash.com/photo-1606220838315-056192d5e927?w=600&q=80'},
+  {id:6,name:'Codifica Cupra Formentor/Born',cat:'codifiche',price:119,badge:'new',img:'https://images.unsplash.com/photo-1617814076367-b759c7d7e738?w=600&q=80'},
+  {id:7,name:'Codifica VW MIB3 Pro',cat:'codifiche',price:99,badge:null,img:'https://images.unsplash.com/photo-1541899481282-d53bffe3c35d?w=600&q=80'},
+  {id:8,name:'Bodykit M-Look Anteriore',cat:'bodykit',price:599,badge:'hot',img:'https://images.unsplash.com/photo-1583121274602-3e2820c69888?w=600&q=80'},
+  {id:9,name:'Diffusore Posteriore Racing',cat:'bodykit',price:349,badge:null,img:'https://images.unsplash.com/photo-1605559424843-9e4c228bf1c2?w=600&q=80'},
+  {id:10,name:'Spoiler Tetto Carbon Fiber',cat:'bodykit',price:449,badge:'new',img:'https://images.unsplash.com/photo-1544636331-e26879cd4d9b?w=600&q=80'},
+  {id:11,name:'Mappa Stage 1 — ECU Remap',cat:'performance',price:499,badge:null,img:'https://images.unsplash.com/photo-1492144534655-ae79c964c9d7?w=600&q=80'},
+  {id:12,name:'Scarico Cat-Back Akrapovic',cat:'performance',price:1299,badge:'hot',img:'https://images.unsplash.com/photo-1597404294360-feeeda04612e?w=600&q=80'},
+  {id:13,name:'Filtro Sportivo BMC Air',cat:'performance',price:189,badge:null,img:'https://images.unsplash.com/photo-1568772585407-9361f9bf3a87?w=600&q=80'},
+  {id:14,name:'Molle Sportive H&R',cat:'performance',price:329,badge:null,img:'https://images.unsplash.com/photo-1503736334956-4c8f8e92946d?w=600&q=80'},
+];
+let cart=[],activeFilter='all';
+const catLabel=c=>({volanti:'Volanti',codifiche:'Codifiche ECU',bodykit:'Bodykit',performance:'Performance'}[c]||c);
+
+function filter(btn,cat){
+  document.querySelectorAll('.flt').forEach(b=>b.classList.remove('on'));
+  btn.classList.add('on');activeFilter=cat;renderProducts();
+}
+function renderProducts(){
+  const grid=document.getElementById('prod-grid');
+  if(!grid)return;
+  const list=activeFilter==='all'?products:products.filter(p=>p.cat===activeFilter);
+  grid.innerHTML=list.map(p=>`
+    <div class="pc r v">
+      <div class="pc-img">
+        <img src="${p.img}" alt="${p.name}" loading="lazy"/>
+        <div class="pc-img-ov"></div>
+        ${p.badge?`<span class="pc-badge badge-${p.badge}">${p.badge==='new'?'Nuovo':'Hot'}</span>`:''}
+      </div>
+      <div class="pc-body">
+        <div class="pc-cat">${catLabel(p.cat)}</div>
+        <div class="pc-name">${p.name}</div>
+        <div class="pc-price">€${p.price.toLocaleString('it-IT')}</div>
+        <div class="pc-acts">
+          <button class="pc-add" onclick="addToCart(${p.id})">Aggiungi</button>
+          <button class="pc-wish" title="Salva">
+            <svg viewBox="0 0 24 24"><path d="M20.84 4.61a5.5 5.5 0 00-7.78 0L12 5.67l-1.06-1.06a5.5 5.5 0 00-7.78 7.78l1.06 1.06L12 21.23l7.78-7.78 1.06-1.06a5.5 5.5 0 000-7.78z"/></svg>
+          </button>
+        </div>
+      </div>
+    </div>`).join('');
+}
+
+/* CART */
+function addToCart(id){
+  const prod=products.find(p=>p.id===id);
+  const ex=cart.find(i=>i.id===id);
+  if(ex)ex.qty++;else cart.push({...prod,qty:1});
+  updateCart();toast(`${prod.name} aggiunto al carrello`);
+}
+function removeFromCart(id){cart=cart.filter(i=>i.id!==id);updateCart();renderCartBody();}
+function getTotal(){return cart.reduce((s,i)=>s+i.price*i.qty,0);}
+function updateCart(){
+  const count=cart.reduce((s,i)=>s+i.qty,0);
+  document.querySelectorAll('.cbadge').forEach(el=>{el.textContent=count;el.classList.toggle('on',count>0)});
+  document.getElementById('cart-total').textContent='€'+getTotal().toLocaleString('it-IT',{minimumFractionDigits:2});
+  renderCartBody();
+}
+function renderCartBody(){
+  const body=document.getElementById('cart-body');
+  if(!cart.length){body.innerHTML=`<div class="cart-empty-s"><svg viewBox="0 0 24 24"><path d="M6 2 3 6v14a2 2 0 002 2h14a2 2 0 002-2V6l-3-4z"/><line x1="3" y1="6" x2="21" y2="6"/><path d="M16 10a4 4 0 01-8 0"/></svg><p>Il tuo carrello è vuoto</p></div>`;return;}
+  body.innerHTML=cart.map(i=>`<div class="ci"><div class="ci-img"><img src="${i.img}" alt="${i.name}" loading="lazy"/></div><div class="ci-info"><div class="ci-name">${i.name}${i.qty>1?' ×'+i.qty:''}</div><div class="ci-price">€${(i.price*i.qty).toLocaleString('it-IT')}</div></div><button class="ci-rm" onclick="removeFromCart(${i.id})"><svg viewBox="0 0 24 24"><polyline points="3 6 5 6 21 6"/><path d="M19 6l-1 14H6L5 6"/></svg></button></div>`).join('');
+}
+function openCart(){document.getElementById('cart').classList.add('on');document.getElementById('cart-ol').classList.add('on');document.body.style.overflow='hidden';}
+function closeCart(){document.getElementById('cart').classList.remove('on');document.getElementById('cart-ol').classList.remove('on');document.body.style.overflow='';}
+
+/* CHECKOUT */
+function openCheckout(){
+  if(!cart.length){toast('Il carrello è vuoto');return;}
+  closeCart();
+  document.getElementById('ck-sum').innerHTML=cart.map(i=>`<div class="cksum-row"><span>${i.name} ×${i.qty}</span><span>€${(i.price*i.qty).toLocaleString('it-IT')}</span></div>`).join('')+`<div class="cksum-row tot"><span>Totale</span><span>€${getTotal().toLocaleString('it-IT',{minimumFractionDigits:2})}</span></div>`;
+  document.getElementById('ck-modal').classList.add('on');document.body.style.overflow='hidden';
+}
+function closeCheckout(){document.getElementById('ck-modal').classList.remove('on');document.body.style.overflow='';document.getElementById('ck-form').style.display='block';document.getElementById('ck-success').style.display='none';}
+function submitOrder(){
+  const email=document.getElementById('ck-email').value.trim();
+  if(!email||!email.includes('@')){toast("Inserisci un'email valida");return;}
+  console.log('ORDER →',{items:cart,email,notes:document.getElementById('ck-notes').value,total:getTotal()});
+  document.getElementById('ck-form').style.display='none';document.getElementById('ck-success').style.display='block';
+  cart=[];updateCart();
+}
+
+/* BOOKING */
+let bkLevel='';
+function openBooking(level){
+  bkLevel=level;document.getElementById('bk-title').textContent='Detailing '+level;
+  document.getElementById('bk-form').style.display='block';document.getElementById('bk-success').style.display='none';
+  document.getElementById('bk-modal').classList.add('on');document.body.style.overflow='hidden';
+}
+function closeBooking(){document.getElementById('bk-modal').classList.remove('on');document.body.style.overflow='';}
+function submitBooking(){
+  const name=document.getElementById('bk-name').value.trim();
+  const email=document.getElementById('bk-email').value.trim();
+  if(!name||!email||!email.includes('@')){toast('Compila i campi obbligatori');return;}
+  console.log('BOOKING →',{level:bkLevel,name,email,tel:document.getElementById('bk-tel').value,notes:document.getElementById('bk-notes').value});
+  document.getElementById('bk-form').style.display='none';document.getElementById('bk-success').style.display='block';
+}
+
+/* CONTACT */
+function submitContact(){
+  const name=document.getElementById('cf-name').value.trim();
+  const email=document.getElementById('cf-email').value.trim();
+  const msg=document.getElementById('cf-msg').value.trim();
+  if(!name||!email||!msg){toast('Compila tutti i campi');return;}
+  console.log('CONTACT →',{name,email,msg});
+  document.getElementById('cf-form').style.display='none';document.getElementById('cf-ok').style.display='block';
+}
+
+/* TOAST */
+let toastT;
+function toast(msg){const t=document.getElementById('toast');t.textContent=msg;t.classList.add('on');clearTimeout(toastT);toastT=setTimeout(()=>t.classList.remove('on'),2800);}
+
+/* INIT */
+renderProducts();
+revealAll();
+</script>
+</body>
+</html>
